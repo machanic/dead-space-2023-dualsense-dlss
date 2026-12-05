@@ -12,14 +12,25 @@
 - **DLSS 与帧生成**：使用独立发布的 DeadSpaceFix 1.2。在游戏内开启 DLSS 后，按 **F8** 调整设置。可用功能及倍率取决于 NVIDIA GPU、驱动和游戏设置。
 - **验证范围**：Windows x64、Steam 版、USB DualSense。蓝牙路径沿用上游实现，实际手感及其他商店版本未完整验证。
 
-### 安装
+### 为什么要做这个整合版
 
-1. 关闭游戏。备份游戏目录已有的模组加载器和 DLSS 文件。若旧 DualSensitive 的卸载程序仍在，先卸载旧版，避免它以后删除新安装的同名文件。
-2. 从 [DeadSpaceFix #163](https://www.nexusmods.com/deadspace2023/mods/163) 获取 1.2 并按其说明安装到 `Dead Space.exe` 所在目录。保留 `DeadSpaceFix/streamline/` 的目录结构。
-3. 编译此仓库，或使用你自行取得的本项目构建产物。将 `build/dualsense-native.dll` 放进 `DeadSpaceFix/mods/`。该目录只保留一份 DualSensitive 插件。旧版和本版共用名为 `dinput8.dll` 的加载入口，游戏根目录应使用 DeadSpaceFix 的版本。
-4. 连接手柄，正常从 Steam 库启动。若你改过 DeadSpaceFix 的配置，确认 `%LOCALAPPDATA%/DeadSpaceFix1/DeadSpaceFix.ini` 的 `[Mods]` 下没有将 `Load` 设为 `0`。
-5. 进入存档，切换武器并按住 L2，再扣 R2 比较反馈。按 F8 检查 DLSS 设置。排查时可查看 `%LOCALAPPDATA%/DeadSpaceFix1/` 下的 `DualSensitive-native.log` 和 `DeadSpaceFix.log`。
-6. 拆除本项目时，退出游戏并移除 `DeadSpaceFix/mods/dualsense-native.dll`。要同时撤掉 DLSS 部分，按 DeadSpaceFix 的卸载说明恢复文件。
+原版 DualSensitive 和 DeadSpaceFix 都把自己的加载器命名为 `dinput8.dll`，并放在 `Dead Space.exe` 旁边。后安装的模组会覆盖先安装的加载器，于是可能出现扳机有阻力但 F8 不再打开，或 DLSS 帧生成可用但扳机没有反馈。本项目保留 DeadSpaceFix 的加载器，让它加载重新编译的 DualSense 插件。两个功能可通过 Steam 库一起启动。
+
+### 安装 Windows 11 x64 预编译版
+
+1. 退出游戏。如果已安装 **DeadSpaceFix 1.2**，直接跳到第 2 步。首次安装时，从 [DeadSpaceFix #163](https://www.nexusmods.com/deadspace2023/mods/163) 下载 1.2，将原包解压到 `Dead Space.exe` 所在目录并保留目录结构。若原版 DualSensitive 仍在，先卸载它，再安装或恢复 DeadSpaceFix 的文件。
+2. 下载 [Windows 11 x64 ZIP](https://github.com/machanic/dead-space-2023-dualsense-dlss/releases/download/v1.0.1-native.1/dead-space-2023-dualsense-dlss-win11-x64.zip)，直接解压到同一个游戏目录。ZIP 会放入 `DeadSpaceFix/mods/dualsense-native.dll`。升级时覆盖同名 DLL。如果 `DeadSpaceFix/mods/` 里还有旧版 `dualsense-mod.dll`，将它移出该目录，避免重复加载。
+3. 接上 USB DualSense，从 Steam 库启动游戏。在游戏内开启 DLSS，按 **F8** 打开 DeadSpaceFix 设置。
+
+安装后的文件位置：
+
+- 游戏根目录（与 `Dead Space.exe` 同级）：`dinput8.dll`、`nvngx_dlss.dll`、`nvngx_dlssg.dll`，均来自 DeadSpaceFix 1.2。
+- `DeadSpaceFix/streamline/`：DeadSpaceFix 原包提供的七个 Streamline DLL。保留在该目录中。
+- `DeadSpaceFix/mods/dualsense-native.dll`：由本项目的 Windows ZIP 提供。无需手动复制到游戏根目录。
+
+若 F8 可用但扳机未生效，检查 `%LOCALAPPDATA%/DeadSpaceFix1/DeadSpaceFix.ini` 的 `[Mods]` 下是否设置了 `Load=0`，如有则改为 `Load=1` 后重启。手柄与 DLSS 日志也在该目录。卸载本项目时，只需退出游戏并移除 `DeadSpaceFix/mods/dualsense-native.dll`。
+
+
 
 ### 从源码编译
 
@@ -35,14 +46,25 @@ A Windows integration for **Dead Space (2023)** that combines DualSense adaptive
 - **DLSS and frame generation.** Provided by the separately distributed DeadSpaceFix 1.2. Enable DLSS in the game and press **F8** for its settings. Availability depends on your NVIDIA GPU, drivers, and game settings.
 - **Test coverage.** Windows x64, Steam, and a wired USB DualSense. Bluetooth uses the upstream transport and has limited hands-on validation. Other storefront builds have not been fully tested.
 
-### Installation
+### Why this integration exists
 
-1. Close the game and back up existing mod loaders and DLSS files. If the original DualSensitive uninstaller is still registered, uninstall it first so it cannot remove shared filenames later.
-2. Download 1.2 from [DeadSpaceFix #163](https://www.nexusmods.com/deadspace2023/mods/163) and follow its installation instructions next to `Dead Space.exe`. Keep its `DeadSpaceFix/streamline/` directory intact.
-3. Build this repository or obtain its compiled plugin. Copy `build/dualsense-native.dll` to `DeadSpaceFix/mods/`. Keep only one DualSensitive plugin in a scanned directory. The `dinput8.dll` next to the game must be the DeadSpaceFix loader because both original mods use that filename.
-4. Connect the controller and launch from Steam. If you customized DeadSpaceFix, make sure `[Mods]` in `%LOCALAPPDATA%/DeadSpaceFix1/DeadSpaceFix.ini` does not set `Load=0`.
-5. Load a save, change weapons, and hold L2 while pressing R2 to compare feedback. Press F8 to check DLSS settings. Logs are `DualSensitive-native.log` and `DeadSpaceFix.log` in `%LOCALAPPDATA%/DeadSpaceFix1/`.
-6. To remove this plugin, close the game and remove `DeadSpaceFix/mods/dualsense-native.dll`. Follow the DeadSpaceFix uninstall instructions if you also want to remove its DLSS components.
+The original DualSensitive and DeadSpaceFix each install a different DLL named `dinput8.dll` next to `Dead Space.exe`. Whichever is installed last overwrites the other's loader. That can leave you with adaptive triggers and no F8 overlay, or working DLSS frame generation with no trigger feedback. This project uses the DeadSpaceFix loader to load a rebuilt DualSense plugin, so both features can run from a normal Steam Library launch.
+
+### Install the prebuilt Windows 11 x64 release
+
+1. Close the game. If **DeadSpaceFix 1.2** is installed, skip to step 2. For a fresh install, download 1.2 from [DeadSpaceFix #163](https://www.nexusmods.com/deadspace2023/mods/163) and extract it next to `Dead Space.exe`, preserving the folder layout. If the original DualSensitive is still installed, uninstall it before installing or restoring DeadSpaceFix.
+2. Download the [Windows 11 x64 ZIP](https://github.com/machanic/dead-space-2023-dualsense-dlss/releases/download/v1.0.1-native.1/dead-space-2023-dualsense-dlss-win11-x64.zip) and extract it into the same game directory. It installs `DeadSpaceFix/mods/dualsense-native.dll`. Overwrite that DLL when updating. Move any older `dualsense-mod.dll` out of `DeadSpaceFix/mods/` to avoid loading both.
+3. Connect your DualSense over USB and launch from Steam. Enable DLSS in the game, then press **F8** to open DeadSpaceFix settings.
+
+Expected file locations:
+
+- Alongside `Dead Space.exe`: `dinput8.dll`, `nvngx_dlss.dll`, and `nvngx_dlssg.dll`, all supplied by DeadSpaceFix 1.2.
+- `DeadSpaceFix/streamline/`: the seven Streamline DLLs from DeadSpaceFix. Keep them in that folder.
+- `DeadSpaceFix/mods/dualsense-native.dll`: supplied by this project's Windows ZIP. Extract the archive as laid out.
+
+If F8 works but trigger effects are missing, check `%LOCALAPPDATA%/DeadSpaceFix1/DeadSpaceFix.ini`. If `[Mods]` contains `Load=0`, set it to `Load=1` and restart. Controller and DLSS logs are in the same folder. To uninstall this plugin, close the game and remove `DeadSpaceFix/mods/dualsense-native.dll`.
+
+
 
 ### Build from source
 
@@ -50,6 +72,6 @@ Install Visual Studio C++ Build Tools with the x64 toolchain and Windows SDK, th
 
 ## Credits and licenses · 致谢与许可
 
-Based on [Thanos Petsas's DualSensitive v1.0.1](https://github.com/tpetsas/dead-space-dualsense-mod/releases/tag/v1.0.1), commit `2e479dd6acd78cf7a7f13a3c88741de85080bfb3`. The repository includes the matching DualSensitive and MinHook source dependencies and their license notices. DeadSpaceFix remains a separate upstream download. This repository contains source code and build tests. Game files, NVIDIA binaries, proprietary DeadSpaceFix binaries, and installers are distributed separately by their respective owners.
+Based on [Thanos Petsas's DualSensitive v1.0.1](https://github.com/tpetsas/dead-space-dualsense-mod/releases/tag/v1.0.1), commit `2e479dd6acd78cf7a7f13a3c88741de85080bfb3`. The repository includes the matching DualSensitive and MinHook source dependencies and their license notices. DeadSpaceFix remains a separate upstream download. This repository contains source code and build tests. Its Release also provides a prebuilt Windows plugin. Game files, NVIDIA binaries, proprietary DeadSpaceFix binaries, and installers are distributed separately by their respective owners.
 
 本仓库保留 DualSensitive 和 MinHook 的上游许可。游戏文件、NVIDIA DLL 和 DeadSpaceFix 二进制由各自上游提供。
